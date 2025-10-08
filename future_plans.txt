@@ -1,0 +1,5 @@
+For future enhancements, you might consider:
+Code completion/intellisense
+Integrated debugger
+Configurable themes
+Project templates

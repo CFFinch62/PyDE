@@ -1,0 +1,11 @@
+PyQt6>=6.4.0
+PyQt6-Qt6>=6.4.0
+PyQt6-sip>=13.4.0
+pathlib>=1.0.1
+pytest>=7.0.0  # For testing
+black>=22.0.0  # For code formatting
+pylint>=2.0.0  # For code linting
+
+# Optional dependencies for enhanced data file handling
+pandas>=2.0.0  # For advanced CSV handling and data analysis
+jsonschema>=4.0.0  # For JSON validation 

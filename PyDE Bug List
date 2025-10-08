@@ -1,0 +1,84 @@
+LINUX TESTING RESULTS
+
+MENUS
+
+-File
+|- New Project [X] {properly creates a new project folder}
+|- New File    [X] {properly creates new code file in current project folder}
+|- Save        [X] {properly saves code editor content to project file in current project}
+|- Save As     [ ] {}
+|- Settings    [X] {properly launches settgins dialog}
+
+-Theme
+|- Light [X] {properly sets app theme mode to light}
+|- Dark  [X] {properly sets app theme mode to dark}
+
+-Edit
+|- New Scratch File (CTL+N)       [X] {properly changes code editor into scratch pad editor}
+|- Indent           (TAB)         [X] {properly indents selected code 4 spaces}
+|- Dedent           (SHIFT+TAB)   [X] {properly dedents selected code 4 spaces}
+|- Code Tools       
+|-- Format Code     (CTL-SHIFT+F) [X] {properly applies Python formatting to code editor content}
+|-- Lint Code       (CTL-SHIFT+L) [X] {properly applies Python linting to code editor content}
+
+-Run
+|- Run Current File (F5) [X] {properly launches code runner windows and runs code}
+|- Run in Termial (F6)   [X} {properly opens terminal ( if not already open) and runs code}
+
+-Terminal
+|- Toggle Terminal (CTL+`) [X] {properly opens or closes terminal}
+|- Restart Terminal        [X] {properly restarts selected terminal shell session}
+
+-Help
+|- Welcome         [X] {properly dispalys welcome dialog}
+|- Tutorials       [X] {properly launches tutorials dialog}
+|- Tutorial Editor [X] {properly launches tutorial editor without password protection}
+|- User Guide      [X] {properly dsplays full user guide markdown doc}
+|- About           [X] {proerly show about menu with correct icon and copyright message}
+
+
+FEATURES
+
+-Settings
+|- Color/Font Settings    [X] {setting are properly read-in/applied on launch and saved/applied when OK is clicked}
+|-- Code Editor           [X] {properly sets font, font size, and text/background colors}
+|-- Helper Editor         [X] {properly sets font, font size, and text/background colors}
+|-- Code Templates Editor [X] {properly sets font, font size, and text/background colors}
+|-- Data Files Editor     [X] {properly sets font, font size, and text/background colors}
+|-- Project/File Browsers [X] {properly sets font, font size, and text/background colors}
+|-- Syntax Highlighting   [X] {properly sets font, font size, and text/background colors}
+-Themes
+|-- Editors               [X] {all functions: save, load, preview, rename, and delete work properly}
+|-- Syntax Highlighting   [X] {all functions: save, load, rename, and delete work properly}
+
+
+-Project Browser
+|- Project Selection
+|- New Project
+|- Rename Project
+|- Refresh Project List
+
+-File Browser
+
+
+-Main App Buttons
+
+-Code Editor
+
+-Helper Files
+
+-Code Templates
+|- Cannot edit templates in place!
+|- Templates shoud be individual code files
+
+-Data Files
+
+-Tutorials
+
+-Code Runner
+
+-Terminal
+
+FEATURES IMPROVEMETS/ADDITIONS NEEDED
+
+-Code Editor {find and replace in code editors}

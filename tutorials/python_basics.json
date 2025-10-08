@@ -1,0 +1,105 @@
+{
+    "title": "Introduction to Python Programming",
+    "description": "Learn the basics of Python programming language",
+    "difficulty": "Beginner",
+    "steps": [
+        {
+            "title": "Welcome to Python",
+            "content": "Welcome to Python programming! Python is a dynamic, object-oriented language designed for simplicity and readability.\n\nThis tutorial will walk you through the basic concepts of Python programming, giving you a solid foundation to build upon.",
+            "action": "none"
+        },
+        {
+            "title": "Your First Python Program",
+            "content": "Let's start with the classic 'Hello, World!' program. In the code editor, type the following code:\n\n```python\nprint('Hello, World!')\n```\n\nClick the 'Run Code' button to see your first Python program in action!",
+            "action": "set_code",
+            "params": {
+                "code": "# My first Python program\nprint('Hello, World!')"
+            }
+        },
+        {
+            "title": "Variables and Data Types",
+            "content": "Python variables don't need to be declared with a specific type. You simply assign a value to a variable name.\n\nTry running this code that demonstrates different types of variables:",
+            "action": "set_code",
+            "params": {
+                "code": "# Variables in Python\nname = 'Python Learner'  # String\nage = 15                # Integer\nheight = 5.8            # Float\nis_student = True       # Boolean\n\n# Let's display our variables\nprint(f\"Name: {name}\")\nprint(f\"Age: {age}\")\nprint(f\"Height: {height}\")\nprint(f\"Is a student? {is_student}\")"
+            }
+        },
+        {
+            "title": "String Manipulation",
+            "content": "Python has powerful string manipulation capabilities. This example shows different ways to work with strings:",
+            "action": "set_code",
+            "params": {
+                "code": "# String manipulation in Python\nfirst_name = 'Python'\nlast_name = 'Programmer'\n\n# String concatenation\nfull_name = first_name + ' ' + last_name\nprint(full_name)\n\n# String interpolation (f-strings)\nprint(f\"Hello, {first_name}!\")\n\n# String methods\nprint(full_name.upper())\nprint(full_name.lower())\nprint(len(full_name))\nprint(full_name[::-1])  # Reverse a string"
+            }
+        },
+        {
+            "title": "Numbers and Math",
+            "content": "Python handles numbers and mathematical operations in a straightforward way:",
+            "action": "set_code",
+            "params": {
+                "code": "# Numbers and math operations\na = 10\nb = 3\n\nprint(f\"Addition: {a + b}\")\nprint(f\"Subtraction: {a - b}\")\nprint(f\"Multiplication: {a * b}\")\nprint(f\"Division: {a / b}\")  # Float division\nprint(f\"Integer division: {a // b}\")\nprint(f\"Modulus (remainder): {a % b}\")\nprint(f\"Exponent: {a ** b}\")\n\n# Shorthand assignment\nx = 5\nx += 2  # Same as x = x + 2\nprint(f\"x after += 2: {x}\")"
+            }
+        },
+        {
+            "title": "Conditionals",
+            "content": "Conditional statements allow your program to make decisions. Let's explore if/else statements:",
+            "action": "set_code",
+            "params": {
+                "code": "# Conditional statements\nage = 16\n\nif age >= 18:\n    print(\"You are an adult.\")\nelif age >= 13:\n    print(\"You are a teenager.\")\nelse:\n    print(\"You are a child.\")\n\n# One-line conditionals (ternary operator)\nprint(\"Can vote: \" + (\"Yes\" if age >= 18 else \"No\"))\n\n# Python doesn't have an 'unless' statement, but we can use 'if not'\nif not age < 13:\n    print(\"You are not a child.\")"
+            }
+        },
+        {
+            "title": "Loops",
+            "content": "Loops are used to repeat a block of code multiple times. Python offers several ways to create loops:",
+            "action": "set_code",
+            "params": {
+                "code": "# Different types of loops\n\n# While loop\ncounter = 1\nwhile counter <= 5:\n    print(f\"While loop: {counter}\")\n    counter += 1\n\n# For loop with range\nfor i in range(1, 6):  # 1 to 5\n    print(f\"For loop with range: {i}\")\n\n# For loop with list\nfruits = ['apple', 'banana', 'orange']\nfor fruit in fruits:\n    print(f\"For loop with list: {fruit}\")\n\n# Enumerate gives index and value\nfor index, fruit in enumerate(fruits):\n    print(f\"Fruit {index}: {fruit}\")\n\n# List comprehension (compact way to process lists)\nsquares = [x**2 for x in range(1, 6)]\nprint(f\"Squares: {squares}\")"
+            }
+        },
+        {
+            "title": "Lists",
+            "content": "Lists store ordered collections of objects. Python lists are dynamic and can contain different types of objects:",
+            "action": "set_code",
+            "params": {
+                "code": "# Working with lists\nfruits = ['apple', 'banana', 'orange', 'grape']\n\n# Accessing elements\nprint(f\"First fruit: {fruits[0]}\")\nprint(f\"Last fruit: {fruits[-1]}\")\n\n# Adding elements\nfruits.append('mango')    # Add to end\nfruits.insert(0, 'kiwi')  # Add at specific position\n\n# Removing elements\nfruits.pop()              # Remove from end\nfruits.pop(0)             # Remove from specific position\n\n# Iterating through list\nprint(\"\\nAll fruits:\")\nfor fruit in fruits:\n    print(f\"- {fruit}\")\n\n# List transformations with list comprehension\nupcased = [fruit.upper() for fruit in fruits]\nprint(\"\\nUpcased fruits:\")\nprint(upcased)\n\n# List filtering with list comprehension\nlong_fruits = [fruit for fruit in fruits if len(fruit) > 5]\nprint(\"\\nFruits with more than 5 letters:\")\nprint(long_fruits)"
+            }
+        },
+        {
+            "title": "Dictionaries",
+            "content": "Dictionaries are collections of key-value pairs, Python's implementation of a hash table or associative array:",
+            "action": "set_code",
+            "params": {
+                "code": "# Working with dictionaries\nperson = {\n    'name': 'Alex',\n    'age': 17,\n    'city': 'Boston',\n    'hobbies': ['coding', 'reading', 'gaming']\n}\n\n# Accessing values\nprint(f\"Name: {person['name']}\")\nprint(f\"Age: {person['age']}\")\n\n# Adding or changing values\nperson['school'] = 'High School Academy'\nperson['age'] = 18\n\n# Iterating through a dictionary\nprint(\"\\nAll person details:\")\nfor key, value in person.items():\n    print(f\"{key}: {value}\")\n\n# Dictionary comprehension\nsquares_dict = {x: x**2 for x in range(1, 6)}\nprint(\"\\nSquares dictionary:\")\nprint(squares_dict)\n\n# Get method with default value\npet = person.get('pet', 'No pet')\nprint(f\"\\nPet: {pet}\")"
+            }
+        },
+        {
+            "title": "Functions",
+            "content": "Functions let you organize your code into reusable blocks. Here's how to define and use functions in Python:",
+            "action": "set_code",
+            "params": {
+                "code": "# Defining and using functions\n\n# Simple function\ndef greet():\n    print(\"Hello, world!\")\n\n# Function with parameters\ndef greet_person(name):\n    print(f\"Hello, {name}!\")\n\n# Function with default parameter\ndef greet_with_time(name, time=\"day\"):\n    print(f\"Good {time}, {name}!\")\n\n# Function that returns a value\ndef add(a, b):\n    return a + b\n\n# Function with type hints (Python 3.5+)\ndef multiply(a: int, b: int) -> int:\n    return a * b  # Python returns the result of the last expression\n\n# Calling functions\ngreet()\ngreet_person(\"Python Learner\")\ngreet_with_time(\"Python Learner\")\ngreet_with_time(\"Python Learner\", \"evening\")\n\nsum_result = add(5, 3)\nprint(f\"5 + 3 = {sum_result}\")\n\nproduct = multiply(4, 7)\nprint(f\"4 * 7 = {product}\")"
+            }
+        },
+        {
+            "title": "Challenge: Temperature Converter",
+            "content": "Now for a small programming challenge! Create a program that converts temperatures between Celsius and Fahrenheit:\n\n1. Create functions for converting in both directions\n2. Prompt the user for input (using `input()`)\n3. Display the converted temperature\n\nHere's a template to get you started:",
+            "action": "set_code",
+            "params": {
+                "code": "# Temperature Converter\n\n# Function to convert Celsius to Fahrenheit\ndef celsius_to_fahrenheit(celsius):\n    # Formula: (C × 9/5) + 32\n    # Your code here\n    pass\n\n# Function to convert Fahrenheit to Celsius\ndef fahrenheit_to_celsius(fahrenheit):\n    # Formula: (F - 32) × 5/9\n    # Your code here\n    pass\n\n# Main program\nprint(\"Temperature Converter\")\nprint(\"1. Celsius to Fahrenheit\")\nprint(\"2. Fahrenheit to Celsius\")\n\n# Get user choice\nchoice = input(\"Enter your choice (1 or 2): \")\n# Your code here\n\n# Get temperature value\n# Your code here\n\n# Convert and display result\n# Your code here"
+            }
+        },
+        {
+            "title": "Solution: Temperature Converter",
+            "content": "Here's one possible solution to the temperature converter challenge:",
+            "action": "set_code",
+            "params": {
+                "code": "# Temperature Converter - Solution\n\n# Function to convert Celsius to Fahrenheit\ndef celsius_to_fahrenheit(celsius):\n    return (celsius * 9/5) + 32\n\n# Function to convert Fahrenheit to Celsius\ndef fahrenheit_to_celsius(fahrenheit):\n    return (fahrenheit - 32) * 5/9\n\n# Main program\nprint(\"Temperature Converter\")\nprint(\"1. Celsius to Fahrenheit\")\nprint(\"2. Fahrenheit to Celsius\")\n\n# Get user choice\nchoice = input(\"Enter your choice (1 or 2): \")\n\n# Get temperature value\ntemp = float(input(\"Enter temperature value: \"))\n\n# Convert and display result\nif choice == '1':\n    result = celsius_to_fahrenheit(temp)\n    print(f\"{temp}°C is {result:.2f}°F\")\nelif choice == '2':\n    result = fahrenheit_to_celsius(temp)\n    print(f\"{temp}°F is {result:.2f}°C\")\nelse:\n    print(\"Invalid choice! Please enter 1 or 2.\")"
+            }
+        },
+        {
+            "title": "Congratulations!",
+            "content": "You've completed the Introduction to Python Programming tutorial! You've learned:\n\n• Basic Python syntax\n• Variables and data types\n• Strings and their manipulation\n• Numbers and mathematical operations\n• Conditional statements\n• Loops\n• Lists and dictionaries\n• Functions\n\nYou've also completed a programming challenge that brought these concepts together.\n\nReady for more? Try creating your own programs using these concepts or move on to more advanced topics like object-oriented programming in Python!",
+            "action": "none"
+        }
+    ]
+} 

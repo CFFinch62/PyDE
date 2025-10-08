@@ -1,0 +1,27 @@
+{
+    "name": "Chuck",
+    "browser_display": {
+        "font_family": "MesloLGS NF",
+        "font_size": 12,
+        "text_color": "#FFFFFF",
+        "background_color": "#000066"
+    },
+    "code_editor": {
+        "font_family": "MesloLGS NF",
+        "font_size": 12,
+        "text_color": "#FFFF00",
+        "background_color": "#000066"
+    },
+    "helper_editor": {
+        "font_family": "Courier New",
+        "font_size": 12,
+        "text_color": "#FFFF00",
+        "background_color": "#000066"
+    },
+    "data_files": {
+        "font_family": "MesloLGS NF",
+        "font_size": 12,
+        "text_color": "#FFFF00",
+        "background_color": "#000066"
+    }
+}

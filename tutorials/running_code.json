@@ -1,0 +1,28 @@
+{
+    "title": "Running Your Code",
+    "description": "Learn how to execute Python code in the IDE",
+    "difficulty": "Beginner",
+    "steps": [
+        {
+            "title": "The Run Button",
+            "content": "Click the 'Run Code' button to test your Python code. The editor will execute your code and show the result in the output window.",
+            "action": "highlight_button",
+            "params": {
+                "button": "run"
+            }
+        },
+        {
+            "title": "Understanding Results",
+            "content": "After running your code, you'll see the output in a dialog window. This shows any printed output and displays execution time and errors if they occur.",
+            "action": "none"
+        },
+        {
+            "title": "Using the Terminal",
+            "content": "For more control, you can use the integrated terminal to run your code. Click 'Run in Terminal' to see your program execute in the terminal pane.",
+            "action": "highlight_button",
+            "params": {
+                "button": "run_in_terminal"
+            }
+        }
+    ]
+} 

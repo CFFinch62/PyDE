@@ -1,0 +1,17 @@
+{
+    "title": "Welcome to PyDE",
+    "description": "An introduction to the PyDE interface and basic features",
+    "difficulty": "Beginner",
+    "steps": [
+        {
+            "title": "Welcome",
+            "content": "Welcome to PyDE (Python Development Environment)! This tutorial will help you get started with developing Python programs.",
+            "action": "none"
+        },
+        {
+            "title": "Interface Overview",
+            "content": "The interface is divided into key areas:\n1. Project and File Browser (left)\n2. Code Editor (right top)\n3. Terminal and Output (bottom)\n4. Helper Files, Templates, and Data Files (tabs)",
+            "action": "highlight_areas"
+        }
+    ]
+}

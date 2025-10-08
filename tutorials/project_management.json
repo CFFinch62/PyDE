@@ -1,0 +1,25 @@
+{
+    "title": "Managing Projects",
+    "description": "Learn how to organize your code with projects",
+    "difficulty": "Beginner",
+    "steps": [
+        {
+            "title": "Creating a New Project",
+            "content": "Click the 'New Project' button to create a new project. This creates a folder to organize all your related Python files.",
+            "action": "highlight_button",
+            "params": {
+                "button": "new_project"
+            }
+        },
+        {
+            "title": "Adding Files",
+            "content": "You can add files to your project by clicking 'New File' or right-clicking in the file browser. Each file should have a specific purpose in your program.",
+            "action": "none"
+        },
+        {
+            "title": "Switching Projects",
+            "content": "Use the project list at the top of the file browser to switch between different projects. Your files and settings will be maintained for each project.",
+            "action": "none"
+        }
+    ]
+} 
