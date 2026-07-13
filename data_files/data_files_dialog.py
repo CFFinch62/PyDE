@@ -799,7 +799,7 @@ class DataFilesDialog(QWidget):
                     
                     # Handle special characters
                     if any(c in value for c in [delimiter, '"', '\n']):
-                        value = f'"{value.replace('"', '""')}"'
+                        value = f'"{value.replace(chr(34), chr(34)*2)}"'
                     
                     row_data.append(value)
                 csv_rows.append(delimiter.join(row_data))
