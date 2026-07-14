@@ -1,6 +1,6 @@
-from PyQt6.QtWidgets import QPlainTextEdit, QWidget, QScrollArea, QToolTip, QLabel, QMenu, QDialog, QVBoxLayout, QPushButton
-from PyQt6.QtGui import QFont, QTextCharFormat, QColor, QPainter, QTextFormat, QTextCursor, QAction
-from PyQt6.QtCore import Qt, QRect, QSize, pyqtSignal, QPoint, QTimer
+from PyQt6.QtWidgets import QPlainTextEdit, QWidget, QLabel, QMenu, QDialog, QVBoxLayout, QPushButton
+from PyQt6.QtGui import QFont, QTextCharFormat, QColor, QPainter, QTextCursor, QAction
+from PyQt6.QtCore import Qt, QRect, QSize
 import re
 from ui.syntax_highlighter import PythonHighlighter
 
@@ -21,21 +21,6 @@ class LineNumberArea(QWidget):
 
     def paintEvent(self, event):
         self.editor.line_number_area_paint_event(event)
-
-class ErrorTooltip(QLabel):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setStyleSheet("""
-            QLabel {
-                background-color: #2d2d2d;
-                color: #ff6b6b;
-                border: 1px solid #3d3d3d;
-                padding: 5px;
-                border-radius: 3px;
-            }
-        """)
-        self.setWindowFlags(Qt.WindowType.ToolTip | Qt.WindowType.FramelessWindowHint)
-        self.hide()
 
 class LintErrorDialog(QDialog):
     def __init__(self, error_message, parent=None):
@@ -196,14 +181,21 @@ class CodeEditor(QPlainTextEdit):
             self.line_number_area.update()
 
     def clear_error_highlights(self):
-        """Clear all error highlights."""
+        """Clear only this editor's error highlights, without disturbing
+        other formatting applied elsewhere (e.g. search highlights)."""
+        # Clear formatting only on the specific lines that had error highlights
+        for block_number in self.error_lines:
+            block = self.document().findBlockByNumber(block_number)
+            if block.isValid():
+                cursor = QTextCursor(block)
+                cursor.select(QTextCursor.SelectionType.LineUnderCursor)
+                cursor.setCharFormat(QTextCharFormat())
+
         # Clear the error lines dictionary
         self.error_lines.clear()
 
-        # Clear the formatting
-        cursor = QTextCursor(self.document())
-        cursor.select(QTextCursor.SelectionType.Document)
-        cursor.setCharFormat(QTextCharFormat())
+        # Update the line number area
+        self.line_number_area.update()
 
         # Update the line number area
         self.line_number_area.update()
@@ -244,10 +236,18 @@ class CodeEditor(QPlainTextEdit):
         """Calculate the indentation level of a line of text."""
         return len(text) - len(text.lstrip())
 
+    def strip_strings_and_comments(self, text):
+        """Strip string literals and comments so keyword patterns below don't
+        false-match on code-like text that's actually inside a string, e.g.
+        msg = "if you want: return"."""
+        text = re.sub(r'"[^"\\]*(?:\\.[^"\\]*)*"', '""', text)
+        text = re.sub(r"'[^'\\]*(?:\\.[^'\\]*)*'", "''", text)
+        return text.split('#')[0].strip()
+
     def should_increase_indent(self, text):
         """Check if the current line should increase indentation for the next line."""
-        # Remove comments and whitespace
-        text = text.split('#')[0].strip()
+        # Remove strings and comments
+        text = self.strip_strings_and_comments(text)
         if not text:
             return False
 
@@ -274,8 +274,8 @@ class CodeEditor(QPlainTextEdit):
 
     def should_decrease_indent(self, text):
         """Check if the current line should decrease indentation for the next line."""
-        # Remove comments and whitespace
-        text = text.split('#')[0].strip()
+        # Remove strings and comments
+        text = self.strip_strings_and_comments(text)
         if not text:
             return False
 
@@ -461,9 +461,6 @@ class CodeEditor(QPlainTextEdit):
         block_number = cursor.blockNumber()
 
         # Create context menu
-        from PyQt6.QtWidgets import QMenu
-        from PyQt6.QtGui import QAction
-
         menu = QMenu(self)
 
         # Add standard editing actions

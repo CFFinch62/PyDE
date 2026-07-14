@@ -2,31 +2,31 @@
     "browser_display": {
         "font_family": "MesloLGS NF",
         "font_size": 11,
-        "text_color": "#ffff00",
+        "text_color": "#8ff0a4",
         "background_color": "#000066"
     },
     "code_editor": {
         "font_family": "MesloLGS NF",
         "font_size": 11,
-        "text_color": "#FFFF00",
+        "text_color": "#f9f06b",
         "background_color": "#000066"
     },
     "helper_editor": {
         "font_family": "MesloLGS NF",
         "font_size": 11,
-        "text_color": "#ffff00",
+        "text_color": "#ffbe6f",
         "background_color": "#000066"
     },
     "template_code_preview": {
         "font_family": "MesloLGS NF",
         "font_size": 11,
-        "text_color": "#ffff00",
+        "text_color": "#dc8add",
         "background_color": "#000066"
     },
     "data_files": {
         "font_family": "MesloLGS NF",
         "font_size": 11,
-        "text_color": "#FFFF00",
+        "text_color": "#cdab8f",
         "background_color": "#000066"
     },
     "syntax_highlighting": {

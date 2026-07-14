@@ -1,8 +1,6 @@
 import json
 import os
-import sys
-from pathlib import Path
-from PyQt6.QtGui import QFont, QColor
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QListWidget, QTreeWidget, QTreeView
 
 class SettingsManager:
@@ -140,8 +138,6 @@ class SettingsManager:
 
     def get_highlighting_color(self, element):
         """Get the color for a specific syntax highlighting element."""
-        if not hasattr(self, 'settings'):
-            self.settings = self._load_settings()
         return self.settings.get("syntax_highlighting", {}).get(element, "#000000")
 
     def update_browser_display_settings(self, font_family, font_size, text_color, background_color):
@@ -238,77 +234,44 @@ class SettingsManager:
                 }}
             """)
 
-    def apply_code_editor_settings(self, text_edit):
-        """Apply saved settings to a code editor QTextEdit or QPlainTextEdit."""
-        settings = self.get_code_editor_settings()
+    def _apply_text_edit_settings(self, text_edit, settings, padding=10, widget_type=None, extra_css=""):
+        """Apply font/color settings to a QTextEdit or QPlainTextEdit."""
         font = QFont(settings["font_family"], settings["font_size"])
         text_edit.setFont(font)
-        
-        # Determine the widget type for the stylesheet
-        widget_type = "QPlainTextEdit" if hasattr(text_edit, "setLineWrapMode") and hasattr(text_edit, "setTabStopDistance") else "QTextEdit"
-        
+
+        if widget_type is None:
+            # Determine the widget type for the stylesheet
+            widget_type = "QPlainTextEdit" if hasattr(text_edit, "setLineWrapMode") and hasattr(text_edit, "setTabStopDistance") else "QTextEdit"
+
         text_edit.setStyleSheet(f"""
             {widget_type} {{
                 background-color: {settings["background_color"]};
                 color: {settings["text_color"]};
                 border: none;
-                padding: 10px;
+                padding: {padding}px;
                 font-family: '{settings["font_family"]}';
             }}
+            {extra_css}
         """)
+
+    def apply_code_editor_settings(self, text_edit):
+        """Apply saved settings to a code editor QTextEdit or QPlainTextEdit."""
+        self._apply_text_edit_settings(text_edit, self.get_code_editor_settings())
 
     def apply_helper_editor_settings(self, text_edit):
         """Apply saved settings to a helper editor QTextEdit."""
-        settings = self.get_helper_editor_settings()
-        
-        # Set font
-        font = QFont(settings["font_family"], settings["font_size"])
-        text_edit.setFont(font)
-        
-        # Determine the widget type for the stylesheet
-        widget_type = "QPlainTextEdit" if hasattr(text_edit, "setLineWrapMode") and hasattr(text_edit, "setTabStopDistance") else "QTextEdit"
-        
-        # Set colors with full styling
-        text_edit.setStyleSheet(f"""
-            {widget_type} {{
-                background-color: {settings['background_color']};
-                color: {settings['text_color']};
-                border: none;
-                padding: 10px;
-                font-family: '{settings['font_family']}';
-            }}
-        """)
+        self._apply_text_edit_settings(text_edit, self.get_helper_editor_settings())
 
     def apply_templates_editor_settings(self, text_edit):
         """Apply templates editor settings to a text edit widget."""
-        settings = self.get_templates_editor_settings()
-        text_edit.setFont(QFont(settings["font_family"], settings["font_size"]))
-        text_edit.setStyleSheet(f"""
-            QPlainTextEdit {{
-                background-color: {settings['background_color']};
-                color: {settings['text_color']};
-                border: none;
-                padding: 10px;
-                font-family: '{settings['font_family']}';
-            }}
-        """)
+        self._apply_text_edit_settings(text_edit, self.get_templates_editor_settings(), widget_type="QPlainTextEdit")
 
     def apply_data_files_settings(self, widget):
         """Apply data files settings to a widget."""
-        settings = self.get_data_files_settings()
-        font = QFont(settings["font_family"], settings["font_size"])
-        widget.setFont(font)
-        widget.setStyleSheet(f"""
-            QTextEdit {{
-                color: {settings["text_color"]};
-                background-color: {settings["background_color"]};
-                border: none;
-                padding: 5px;
-            }}
-            QTextEdit:focus {{
-                border: 1px solid #0078D7;
-            }}
-        """)
+        self._apply_text_edit_settings(
+            widget, self.get_data_files_settings(), padding=5, widget_type="QTextEdit",
+            extra_css="QTextEdit:focus { border: 1px solid #0078D7; }"
+        )
 
     def get_settings(self):
         """Get the current settings."""
@@ -371,7 +334,7 @@ class SettingsManager:
                 theme = json.load(f)
                 
             # Update settings with theme values
-            for section in ["browser_display", "code_editor", "helper_editor", "data_files"]:
+            for section in ["browser_display", "code_editor", "helper_editor", "template_code_preview", "data_files"]:
                 if section in theme:
                     self.settings[section] = theme[section]
             
@@ -395,7 +358,7 @@ class SettingsManager:
                     with open(os.path.join(themes_dir, theme_file), 'r') as f:
                         theme = json.load(f)
                         themes.append(theme.get('name', theme_file[:-9]))  # Remove '_app.json'
-                except:
+                except (json.JSONDecodeError, OSError):
                     continue
                     
             return themes
@@ -422,10 +385,14 @@ class SettingsManager:
             return False, f"Failed to delete theme: {str(e)}"
 
     def get_app_theme_preview(self, theme_name):
-        """Get preview of theme colors"""
+        """Get preview of theme colors for the named theme file."""
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        themes_dir = os.path.join(current_dir, "themes", "main_app")
+        filename = f"{theme_name.lower().replace(' ', '_')}_app.json"
+        file_path = os.path.join(themes_dir, filename)
+
         try:
-            # Load current settings from settings.json
-            with open(self.settings_file, 'r') as f:
+            with open(file_path, 'r') as f:
                 theme_data = json.load(f)
             return True, theme_data
         except Exception as e:

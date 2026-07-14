@@ -244,13 +244,14 @@ class SearchWidget(QWidget):
             self.match_label.setText(f"{match_count} matches")
 
     def clear_highlights(self):
-        """Clear all search highlights."""
+        """Clear only this widget's search highlights, without disturbing
+        other formatting applied elsewhere (e.g. the editor's error highlights)."""
         if not self.target_editor:
             return
 
-        cursor = QTextCursor(self.target_editor.document())
-        cursor.select(QTextCursor.SelectionType.Document)
-        cursor.setCharFormat(QTextCharFormat())
+        for match_cursor in self.current_matches:
+            clear_cursor = QTextCursor(match_cursor)
+            clear_cursor.setCharFormat(QTextCharFormat())
 
     def find_next(self):
         """Find the next match."""

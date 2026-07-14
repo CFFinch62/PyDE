@@ -1,12 +1,9 @@
 """
-Debug integration module for Project Euler Editor.
+Debug integration module for PyDE.
 Handles integration of debug functionality with the main application.
 """
-from datetime import datetime
 import traceback
 from PyQt6.QtWidgets import QMessageBox
-from PyQt6.QtCore import Qt, QObject, QUrl
-from PyQt6.QtGui import QDesktopServices
 
 class DebugIntegration:
     """

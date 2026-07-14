@@ -10,8 +10,8 @@ from PyQt6.QtWidgets import (
     QMessageBox, QVBoxLayout, QWidget, QHBoxLayout,
     QPushButton
 )
-from PyQt6.QtCore import Qt, QDir, pyqtSignal, QModelIndex, QFile
-from PyQt6.QtGui import QIcon, QAction, QStandardItemModel, QStandardItem
+from PyQt6.QtCore import Qt, pyqtSignal, QModelIndex
+from PyQt6.QtGui import QStandardItemModel, QStandardItem
 import os
 import shutil
 import time
@@ -208,9 +208,8 @@ class FileTreeWidget(QWidget):
         elif delete_action and action == delete_action:
             self.delete_selected(index)
 
-    def create_new_file(self, parent_dir=None):
-        """Create a new file."""
-        # Determine parent directory
+    def resolve_parent_dir(self, parent_dir):
+        """Resolve the parent directory for a new file/folder from the current selection."""
         if parent_dir is None:
             indexes = self.tree_view.selectedIndexes()
             if indexes and len(indexes) > 0:
@@ -226,13 +225,17 @@ class FileTreeWidget(QWidget):
 
         # Verify parent_dir is a valid string path
         if not isinstance(parent_dir, (str, bytes, os.PathLike)):
-            print(f"ERROR: Invalid parent_dir type: {type(parent_dir)}, value: {parent_dir}")
             # Fallback to current project path
             parent_dir = self.current_project_path
 
         if not parent_dir or not os.path.exists(parent_dir):
-            print(f"WARNING: parent_dir does not exist: {parent_dir}")
             parent_dir = self.current_project_path
+
+        return parent_dir
+
+    def create_new_file(self, parent_dir=None):
+        """Create a new file."""
+        parent_dir = self.resolve_parent_dir(parent_dir)
 
         # Get file name from user
         name, ok = QInputDialog.getText(
@@ -286,29 +289,7 @@ if __name__ == "__main__":
 
     def create_new_folder(self, parent_dir=None):
         """Create a new folder."""
-        # Determine parent directory
-        if parent_dir is None:
-            indexes = self.tree_view.selectedIndexes()
-            if indexes and len(indexes) > 0:
-                item = self.model.itemFromIndex(indexes[0])
-                path = item.data(Qt.ItemDataRole.UserRole)
-                if os.path.isdir(path):
-                    parent_dir = path
-                else:
-                    # If a file is selected, use its directory
-                    parent_dir = os.path.dirname(path)
-            else:
-                parent_dir = self.current_project_path
-
-        # Verify parent_dir is a valid string path
-        if not isinstance(parent_dir, (str, bytes, os.PathLike)):
-            print(f"ERROR: Invalid parent_dir type: {type(parent_dir)}, value: {parent_dir}")
-            # Fallback to current project path
-            parent_dir = self.current_project_path
-
-        if not parent_dir or not os.path.exists(parent_dir):
-            print(f"WARNING: parent_dir does not exist: {parent_dir}")
-            parent_dir = self.current_project_path
+        parent_dir = self.resolve_parent_dir(parent_dir)
 
         # Get folder name from user
         name, ok = QInputDialog.getText(
@@ -387,6 +368,11 @@ if __name__ == "__main__":
             index = indexes[0]
 
         if not index.isValid():
+            return
+
+        # Never allow deleting the root item (the project folder itself)
+        if index.parent() == QModelIndex():
+            QMessageBox.warning(self, "Cannot Delete", "The project's root folder cannot be deleted here.")
             return
 
         item = self.model.itemFromIndex(index)

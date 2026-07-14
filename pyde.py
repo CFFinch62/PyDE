@@ -1,20 +1,18 @@
 import sys
 import re
-import traceback
 import time
 import os
+import shlex
 import tempfile
 import subprocess
-import webbrowser
-from datetime import datetime
 from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
                             QHBoxLayout, QTextEdit, QPushButton, QLabel,
-                            QSplitter, QComboBox, QFrame, QMessageBox,
-                            QProgressBar, QStatusBar, QTabWidget, QFileDialog,
-                            QListWidget, QInputDialog, QLineEdit, QDialog, QToolBar,
-                            QGroupBox, QMenu, QMenuBar)
-from PyQt6.QtCore import Qt, QUrl, QProcess, QTimer, QProcessEnvironment, QThread, pyqtSignal, QSize
-from PyQt6.QtGui import QFont, QTextCharFormat, QColor, QAction, QDesktopServices, QTextCursor, QIcon, QPixmap, QKeyEvent, QKeySequence
+                            QSplitter, QMessageBox,
+                            QProgressBar, QStatusBar, QTabWidget,
+                            QListWidget, QInputDialog, QLineEdit, QDialog,
+                            QGroupBox)
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QFont, QColor, QAction, QTextCursor, QIcon, QPixmap
 from settings_manager import SettingsManager
 from settings_dialog import SettingsDialog
 from ui.code_editor import CodeEditor
@@ -27,18 +25,40 @@ from ui.search_widget import SearchWidget
 from debug_integration import DebugIntegration
 from templates_manager import TemplatesManager
 from template_editor_dialog import TemplateEditorDialog
-from templates_dialog import TemplatesDialog
 from tutorial_dialog import TutorialDialog
 from tutorial_editor_dialog import TutorialEditorDialog
-from tutorial_manager import TutorialManager
-from scat_integration import SCATAnalysisWidget
-from data_files import DataFilesDialog, DataFilesManager, DataFilesTemplates
+from data_files import DataFilesDialog
 from helpers import HelperFilesManager, HelperTestDialog
 
-# Set Qt platform plugin path
-os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = '/opt/anaconda3/lib/python3.12/site-packages/PyQt6/Qt6/plugins/platforms'
+# Anchor all of PyDE's relative paths (projects/, settings/, templates/,
+# tutorials/, helpers/, data_files defaults, etc.) to this script's own
+# directory, regardless of the directory the app was launched from.
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+# Set Qt platform plugin path, but only if this specific dev machine's
+# Anaconda install is actually present — otherwise leave it unset so Qt
+# can use its own bundled plugin path.
+_qt_plugin_path = '/opt/anaconda3/lib/python3.12/site-packages/PyQt6/Qt6/plugins/platforms'
+if os.path.exists(_qt_plugin_path):
+    os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = _qt_plugin_path
 
 class MainWindow(QMainWindow):
+    LIST_WIDGET_STYLE = """
+        QListWidget {
+            background-color: #1E1E1E;
+            color: #D4D4D4;
+            border: none;
+            padding: 5px;
+        }
+        QListWidget::item {
+            padding: 5px;
+            border-bottom: 1px solid #333;
+        }
+        QListWidget::item:selected {
+            background-color: #0078D7;
+        }
+    """
+
     def __init__(self):
         super().__init__()
 
@@ -186,12 +206,6 @@ class MainWindow(QMainWindow):
         lint_code_action.setShortcut("Ctrl+Shift+L")
         lint_code_action.triggered.connect(self.lint_code)
         code_tools_menu.addAction(lint_code_action)
-
-        # SCAT Analysis action
-        scat_analysis_action = QAction("Code Analysis (SCAT)", self)
-        scat_analysis_action.setShortcut("Ctrl+Shift+A")
-        scat_analysis_action.triggered.connect(self.show_analysis_tab)
-        code_tools_menu.addAction(scat_analysis_action)
 
         # Run menu
         run_menu = menu_bar.addMenu("Run")
@@ -352,21 +366,7 @@ class MainWindow(QMainWindow):
 
         # Helper files list
         self.helper_files_list = QListWidget()
-        self.helper_files_list.setStyleSheet("""
-            QListWidget {
-                background-color: #1E1E1E;
-                color: #D4D4D4;
-                border: none;
-                padding: 5px;
-            }
-            QListWidget::item {
-                padding: 5px;
-                border-bottom: 1px solid #333;
-            }
-            QListWidget::item:selected {
-                background-color: #0078D7;
-            }
-        """)
+        self.helper_files_list.setStyleSheet(self.LIST_WIDGET_STYLE)
         self.helper_files_list.setFixedHeight(100)  # Set fixed height for the list
 
         # Helper editor
@@ -393,30 +393,20 @@ class MainWindow(QMainWindow):
         # Templates list
         self.templates_list = QListWidget()
         self.templates_list.currentItemChanged.connect(self.show_template_details)
-        self.templates_list.setStyleSheet("""
-            QListWidget {
-                background-color: #1E1E1E;
-                color: #D4D4D4;
-                border: none;
-                padding: 5px;
-            }
-            QListWidget::item {
-                padding: 5px;
-                border-bottom: 1px solid #333;
-            }
-            QListWidget::item:selected {
-                background-color: #0078D7;
-            }
-        """)
+        self.templates_list.setStyleSheet(self.LIST_WIDGET_STYLE)
         templates_list_layout.addWidget(self.templates_list)
 
         # Template controls
         templates_button_layout = QHBoxLayout()
         self.new_template_button = QPushButton("New Template")
         self.new_template_button.clicked.connect(self.create_new_template)
+        self.edit_template_button = QPushButton("Edit Template")
+        self.edit_template_button.clicked.connect(self.edit_template)
+        self.edit_template_button.setEnabled(False)
         self.insert_template_button = QPushButton("Insert Template")
         self.insert_template_button.clicked.connect(self.insert_template)
         templates_button_layout.addWidget(self.new_template_button)
+        templates_button_layout.addWidget(self.edit_template_button)
         templates_button_layout.addWidget(self.insert_template_button)
         templates_list_layout.addLayout(templates_button_layout)
 
@@ -467,10 +457,6 @@ class MainWindow(QMainWindow):
         # Add debug tab
         self.debug_widget = DebugWidget(self, self.settings_manager)
         self.tab_widget.addTab(self.debug_widget, "Debug")
-
-        # Add SCAT analysis tab
-        self.scat_widget = SCATAnalysisWidget(self)
-        self.tab_widget.addTab(self.scat_widget, "Analysis")
 
         # Initialize debug integration
         self.debug_integration = DebugIntegration(self.debug_widget, self)
@@ -594,7 +580,6 @@ class MainWindow(QMainWindow):
             return
 
         # Extract the filename from the path
-        old_file = self.current_file  # For debugging
         self.current_file = os.path.basename(file_path)
 
         # Load the file content
@@ -607,7 +592,6 @@ class MainWindow(QMainWindow):
         """Handle file structure changes (add/delete/rename)."""
         # If we have a current project, refresh the file browser
         if self.current_project:
-            project_path = os.path.join("projects", self.current_project)
             self.file_browser.refresh()
 
     def load_file_from_path(self, file_path):
@@ -641,6 +625,13 @@ class MainWindow(QMainWindow):
             print(f"DEBUG: Error loading file: {str(e)}")
             QMessageBox.critical(self, "Error", f"Failed to load file: {str(e)}")
 
+    def select_project_by_name(self, name):
+        """Select the project_browser row matching the given project name, if present."""
+        for i in range(self.project_browser.count()):
+            if self.project_browser.item(i).text() == name:
+                self.project_browser.setCurrentRow(i)
+                break
+
     def create_new_project(self):
         """Create a new project folder."""
         # Get project name from user
@@ -661,10 +652,7 @@ class MainWindow(QMainWindow):
             # Refresh project list
             self.refresh_projects()
             # Select the new project
-            for i in range(self.project_browser.count()):
-                if self.project_browser.item(i).text() == name:
-                    self.project_browser.setCurrentRow(i)
-                    break
+            self.select_project_by_name(name)
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to create project: {str(e)}")
 
@@ -689,10 +677,7 @@ class MainWindow(QMainWindow):
 
         # Restore current project selection if possible
         if self.current_project:
-            for i in range(self.project_browser.count()):
-                if self.project_browser.item(i).text() == self.current_project:
-                    self.project_browser.setCurrentRow(i)
-                    break
+            self.select_project_by_name(self.current_project)
 
     def create_new_file(self):
         """Create a new file in the current project."""
@@ -704,17 +689,8 @@ class MainWindow(QMainWindow):
         project_path = os.path.join("projects", self.current_project)
         self.file_browser.create_new_file(parent_dir=project_path)
 
-    def delete_file(self):
-        """Delete the selected file."""
-        # Use the file browser's delete functionality
-        self.file_browser.delete_selected()
-
     def run_current_file(self):
         """Run the current file or code in the editor and display output."""
-        # Import modules needed for the function
-        import tempfile
-        import re
-
         # Get the code content
         code_content = self.code_editor.toPlainText().strip()
 
@@ -775,7 +751,7 @@ class MainWindow(QMainWindow):
                 start_time = time.time()
 
                 # Run the Python file and capture output
-                result = os.system(f"python3 \"{file_path}\" > \"{out_file}\" 2>&1")
+                result = os.system(f"python3 {shlex.quote(file_path)} > {shlex.quote(out_file)} 2>&1")
 
                 # Calculate execution time
                 execution_time = time.time() - start_time
@@ -962,7 +938,9 @@ class MainWindow(QMainWindow):
 
         if dialog.exec() == QDialog.DialogCode.Accepted:
             new_settings = dialog.get_settings()
-            self.settings_manager.settings = new_settings
+            # Merge rather than replace, so settings the dialog doesn't know
+            # about (e.g. app_theme) aren't wiped out.
+            self.settings_manager.settings.update(new_settings)
             self.settings_manager.save_settings()
 
             # Update syntax highlighting colors
@@ -982,9 +960,6 @@ class MainWindow(QMainWindow):
 
     def apply_settings(self):
         """Apply all settings to the application."""
-        # Apply browser display settings
-        browser_settings = self.settings_manager.get_browser_display_settings()
-
         # Apply browser settings to project browser
         self.settings_manager.apply_browser_display_settings(self.project_browser)
 
@@ -1040,7 +1015,6 @@ class MainWindow(QMainWindow):
             self.debug_widget.apply_settings(debug_settings)
 
         # Apply syntax highlighting
-        syntax_settings = self.settings_manager.get_syntax_highlighting_settings()
         self.code_editor.document().setDefaultFont(QFont(code_settings["font_family"], code_settings["font_size"]))
 
         # Update syntax highlighter with new colors
@@ -1198,7 +1172,7 @@ class MainWindow(QMainWindow):
 
         # Start the terminal
         self.terminal_widget.start(working_dir)
-        self.status_bar.showMessage(f"Terminal started", 3000)
+        self.status_bar.showMessage("Terminal started", 3000)
 
     def on_terminal_finished(self, exit_code, message):
         """Handle terminal process finishing."""
@@ -1248,10 +1222,10 @@ class MainWindow(QMainWindow):
             # Process events to update UI
             QApplication.processEvents()
             # Give the terminal time to fully initialize
-            QTimer.singleShot(500, lambda: self.terminal_widget.run_command(f"python3 \"{file_path}\""))
+            QTimer.singleShot(500, lambda: self.terminal_widget.run_command(f"python3 {shlex.quote(file_path)}"))
         else:
             # Terminal is already running, just execute the command
-            self.terminal_widget.run_command(f"python3 \"{file_path}\"")
+            self.terminal_widget.run_command(f"python3 {shlex.quote(file_path)}")
 
         # Focus on terminal input
         self.terminal_widget.input.setFocus()
@@ -1385,20 +1359,9 @@ class MainWindow(QMainWindow):
 
     def indent_text(self):
         """Indent the selected text by 4 spaces."""
-        # Get the active editor based on current tab
-        current_tab = self.tab_widget.currentIndex()
-        if current_tab == 0:
-            editor = self.code_editor
-        elif current_tab == 1:
-            editor = self.helpers_editor
-        elif current_tab == 2:
-            # Check if we're in template editor and it's not read-only
-            if hasattr(self, 'template_code_preview') and not self.template_code_preview.isReadOnly():
-                editor = self.template_code_preview
-            else:
-                return  # Template editor is read-only or not available
-        else:
-            return  # Not in an editor tab
+        editor = self.get_current_editor()
+        if not editor:
+            return
 
         cursor = editor.textCursor()
         if cursor.hasSelection():
@@ -1437,20 +1400,9 @@ class MainWindow(QMainWindow):
 
     def dedent_text(self):
         """Dedent the selected text by 4 spaces."""
-        # Get the active editor based on current tab
-        current_tab = self.tab_widget.currentIndex()
-        if current_tab == 0:
-            editor = self.code_editor
-        elif current_tab == 1:
-            editor = self.helpers_editor
-        elif current_tab == 2:
-            # Check if we're in template editor and it's not read-only
-            if hasattr(self, 'template_code_preview') and not self.template_code_preview.isReadOnly():
-                editor = self.template_code_preview
-            else:
-                return  # Template editor is read-only or not available
-        else:
-            return  # Not in an editor tab
+        editor = self.get_current_editor()
+        if not editor:
+            return
 
         cursor = editor.textCursor()
         if cursor.hasSelection():
@@ -1614,7 +1566,6 @@ class MainWindow(QMainWindow):
 
     def show_tutorials_dialog(self):
         """Show the tutorials dialog with a list of available tutorials."""
-        from tutorial_dialog import TutorialDialog
         from PyQt6.QtWidgets import QListWidgetItem  # Import QListWidgetItem explicitly
 
         tutorial_dialog = TutorialDialog(self)
@@ -1638,21 +1589,7 @@ class MainWindow(QMainWindow):
 
         # Create list widget for tutorials
         list_widget = QListWidget()
-        list_widget.setStyleSheet("""
-            QListWidget {
-                background-color: #1E1E1E;
-                color: #D4D4D4;
-                border: none;
-                padding: 5px;
-            }
-            QListWidget::item {
-                padding: 5px;
-                border-bottom: 1px solid #333;
-            }
-            QListWidget::item:selected {
-                background-color: #0078D7;
-            }
-        """)
+        list_widget.setStyleSheet(self.LIST_WIDGET_STYLE)
 
         # Add tutorials to list with title and description
         for name, tutorial in available_tutorials.items():
@@ -1785,7 +1722,6 @@ class MainWindow(QMainWindow):
         """Show the tutorial editor dialog."""
         # Verify password before showing the editor
         if self.verify_tutorial_password():
-            from tutorial_editor_dialog import TutorialEditorDialog
             dialog = TutorialEditorDialog(self)
             dialog.exec()
         else:
@@ -1812,26 +1748,33 @@ class MainWindow(QMainWindow):
             debug_settings = self.settings_manager.get_data_files_settings()
             self.debug_widget.apply_settings(debug_settings)
 
+    def find_template_by_name(self, template_name):
+        """Find the (key, templates dict) for the template with the given display name."""
+        templates = self.templates_manager.load_templates()
+        for key, template in templates.items():
+            if template["name"] == template_name:
+                return key, templates
+        return None, templates
+
     def show_template_details(self, current, previous):
         """Show the details of the selected template."""
         if current is None:
+            self.edit_template_button.setEnabled(False)
             return
 
         # Get the template name from the list item
         template_name = current.text()
 
-        # Find the template key that matches this name
-        templates = self.templates_manager.load_templates()
-        template_key = None
-        for key, template in templates.items():
-            if template["name"] == template_name:
-                template_key = key
-                break
+        template_key, templates = self.find_template_by_name(template_name)
 
         if template_key:
             template = templates[template_key]
             self.template_description_label.setText(template["description"])
             self.template_code_preview.setPlainText(template["code"])
+            # Only user-created templates can be edited
+            self.edit_template_button.setEnabled(template_key.startswith("user_"))
+        else:
+            self.edit_template_button.setEnabled(False)
 
     def create_new_template(self):
         """Create a new template."""
@@ -1840,6 +1783,27 @@ class MainWindow(QMainWindow):
             # Reload templates to show the new one
             self.load_templates()
 
+    def edit_template(self):
+        """Edit the selected template if it's a user template."""
+        current_item = self.templates_list.currentItem()
+        if current_item is None:
+            QMessageBox.warning(self, "Warning", "Please select a template first")
+            return
+
+        template_name = current_item.text()
+        template_key, templates = self.find_template_by_name(template_name)
+
+        if template_key and template_key.startswith("user_"):
+            template = templates[template_key]
+            # Strip the "user_" prefix so we edit/re-save under the original name
+            dialog = TemplateEditorDialog(self, template_name=template_key[5:], template_data=template)
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                # Reload templates to show the updated one
+                self.load_templates()
+        else:
+            QMessageBox.warning(self, "Warning",
+                "Built-in templates cannot be edited. Create a new template instead.")
+
     def insert_template(self):
         """Insert the selected template into the code editor."""
         current_item = self.templates_list.currentItem()
@@ -1847,16 +1811,8 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Warning", "Please select a template first")
             return
 
-        # Get the template name from the list item
         template_name = current_item.text()
-
-        # Find the template key that matches this name
-        templates = self.templates_manager.load_templates()
-        template_key = None
-        for key, template in templates.items():
-            if template["name"] == template_name:
-                template_key = key
-                break
+        template_key, templates = self.find_template_by_name(template_name)
 
         if template_key:
             template = templates[template_key]
@@ -1873,31 +1829,6 @@ class MainWindow(QMainWindow):
         self.templates_list.clear()
         for name, template in templates.items():
             self.templates_list.addItem(template["name"])
-
-    def open_data_file(self):
-        """Open a data file for viewing and editing."""
-        if not self.current_project:
-            QMessageBox.warning(self, "Warning", "Please select a project first")
-            return
-
-        # Get file path from user
-        file_path, _ = QFileDialog.getOpenFileName(
-            self,
-            "Open Data File",
-            os.path.join("projects", self.current_project),
-            "Data Files (*.txt *.csv *.json *.xml);;All Files (*.*)"
-        )
-
-        if file_path:
-            self.data_files_dialog.data_manager.open_file(file_path)
-
-    def save_data_file(self):
-        """Save the current data file."""
-        self.data_files_dialog.save_file()
-
-    def insert_data_loading_code(self):
-        """Insert code template for loading the current data file."""
-        self.data_files_dialog.insert_data_code()
 
     def exit_tutorial_mode(self):
         """Exit tutorial mode and restore previous file if available."""
@@ -1950,6 +1881,7 @@ class MainWindow(QMainWindow):
 
         # Rename the project directory
         old_project_path = os.path.join(projects_dir, self.current_project)
+        original_project_name = self.current_project
         try:
             # Rename directory
             os.rename(old_project_path, new_project_path)
@@ -1961,18 +1893,13 @@ class MainWindow(QMainWindow):
             # Update status bar
             self.status_bar.showMessage(f"Project renamed from '{old_project_name}' to '{new_name}'", 3000)
 
-            # Refresh the project list and select the renamed project
+            # Refresh the project list; current_project is already new_name,
+            # so refresh_projects() will select the renamed project for us.
             self.refresh_projects()
-
-            # Select the renamed project
-            for i in range(self.project_browser.count()):
-                if self.project_browser.item(i).text() == new_name:
-                    self.project_browser.setCurrentRow(i)
-                    break
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to rename project: {str(e)}")
             # Revert current project name in case of error
-            self.current_project = old_project_path
+            self.current_project = original_project_name
 
     def clear_editor(self):
         """Clear the editor and reset the current file."""
@@ -2236,13 +2163,13 @@ class MainWindow(QMainWindow):
         # Apply settings to refresh editor colors
         self.apply_settings()
 
-    def show_analysis_tab(self):
-        """Show the SCAT Analysis tab."""
-        # Find the Analysis tab index
-        for i in range(self.tab_widget.count()):
-            if self.tab_widget.tabText(i) == "Analysis":
-                self.tab_widget.setCurrentIndex(i)
-                break
+    def closeEvent(self, event):
+        """Terminate any running child processes before the app closes."""
+        if hasattr(self, 'terminal_widget'):
+            self.terminal_widget.terminate_process()
+        if hasattr(self, 'console_widget'):
+            self.console_widget.terminate_process()
+        super().closeEvent(event)
 
     def _center_window(self):
         """Center the window on the screen"""

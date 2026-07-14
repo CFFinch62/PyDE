@@ -1,12 +1,11 @@
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QTextEdit,
-                            QPushButton, QLabel, QTreeWidget, QTreeWidgetItem,
-                            QSplitter, QComboBox, QLineEdit, QCheckBox, QFileDialog,
+                            QPushButton, QLabel,
+                            QSplitter, QLineEdit, QCheckBox, QFileDialog,
                             QMenu)
-from PyQt6.QtCore import Qt, pyqtSignal, QTimer
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont, QTextCursor, QColor, QTextCharFormat
 from datetime import datetime
-import re
-import os
+import html
 
 class DebugWidget(QWidget):
     """
@@ -417,10 +416,11 @@ class DebugWidget(QWidget):
             color = "#FFFFFF"  # White for regular debug
 
         # Format the message with timestamp if enabled
+        safe_message = html.escape(str(message))
         if self.show_timestamp_checkbox.isChecked():
-            formatted_message = f"<span style='color:#777777;'>[{timestamp}]</span> <span style='color:{color};'>{message}</span>"
+            formatted_message = f"<span style='color:#777777;'>[{timestamp}]</span> <span style='color:{color};'>{safe_message}</span>"
         else:
-            formatted_message = f"<span style='color:{color};'>{message}</span>"
+            formatted_message = f"<span style='color:{color};'>{safe_message}</span>"
 
         # Append HTML to debug console
         self.debug_console.append(formatted_message)
@@ -459,7 +459,7 @@ class DebugWidget(QWidget):
             return
 
         # Build HTML for variable display
-        html = "<span style='color:#55AAFF;'>Variable Inspector</span><br>"
+        html_content = "<span style='color:#55AAFF;'>Variable Inspector</span><br>"
 
         # Add variables
         for name, value in self.variable_values.items():
@@ -483,11 +483,13 @@ class DebugWidget(QWidget):
             else:
                 formatted_value = str(value)
 
-            # Add to HTML
-            html += f"<span style='color:#FFFFFF;'>{name}</span>: <span style='color:{type_color};'>{formatted_value}</span><br>"
+            # Add to HTML (escape name/value since they come from arbitrary tracked data)
+            safe_name = html.escape(str(name))
+            safe_value = html.escape(formatted_value)
+            html_content += f"<span style='color:#FFFFFF;'>{safe_name}</span>: <span style='color:{type_color};'>{safe_value}</span><br>"
 
         # Set the HTML
-        self.variable_inspector.setHtml(html)
+        self.variable_inspector.setHtml(html_content)
 
     def add_timing_marker(self, label=None):
         """
@@ -501,7 +503,7 @@ class DebugWidget(QWidget):
         if label:
             self.log_debug(f"⏱️ TIMING MARKER: {label}", "important", timestamp)
         else:
-            self.log_debug(f"⏱️ TIMING MARKER", "important", timestamp)
+            self.log_debug("⏱️ TIMING MARKER", "important", timestamp)
 
     def set_current_file(self, file_path):
         """Set the current file being debugged."""

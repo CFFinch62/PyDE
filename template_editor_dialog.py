@@ -1,6 +1,5 @@
 from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton,
                             QLabel, QLineEdit, QTextEdit, QMessageBox)
-from PyQt6.QtCore import Qt
 from ui.code_editor import CodeEditor
 
 class TemplateEditorDialog(QDialog):
