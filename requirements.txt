@@ -1,11 +1,9 @@
+# Runtime dependencies for the PyDE GUI (pyde.py and friends).
 PyQt6>=6.4.0
 PyQt6-Qt6>=6.4.0
 PyQt6-sip>=13.4.0
-pathlib>=1.0.1
-pytest>=7.0.0  # For testing
-black>=22.0.0  # For code formatting
-pylint>=2.0.0  # For code linting
+jsonschema>=4.0.0  # Used by data_files/data_files_templates.py
 
-# Optional dependencies for enhanced data file handling
-pandas>=2.0.0  # For advanced CSV handling and data analysis
-jsonschema>=4.0.0  # For JSON validation 
+# Needed to build a standalone binary with build.py (see requirements-dev.txt
+# for test/lint/format-only dependencies).
+pyinstaller>=6.0.0

@@ -31,12 +31,8 @@ from templates_dialog import TemplatesDialog
 from tutorial_dialog import TutorialDialog
 from tutorial_editor_dialog import TutorialEditorDialog
 from tutorial_manager import TutorialManager
-from scat_integration import SCATAnalysisWidget
 from data_files import DataFilesDialog, DataFilesManager, DataFilesTemplates
 from helpers import HelperFilesManager, HelperTestDialog
-
-# Set Qt platform plugin path
-os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = '/opt/anaconda3/lib/python3.12/site-packages/PyQt6/Qt6/plugins/platforms'
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -186,12 +182,6 @@ class MainWindow(QMainWindow):
         lint_code_action.setShortcut("Ctrl+Shift+L")
         lint_code_action.triggered.connect(self.lint_code)
         code_tools_menu.addAction(lint_code_action)
-
-        # SCAT Analysis action
-        scat_analysis_action = QAction("Code Analysis (SCAT)", self)
-        scat_analysis_action.setShortcut("Ctrl+Shift+A")
-        scat_analysis_action.triggered.connect(self.show_analysis_tab)
-        code_tools_menu.addAction(scat_analysis_action)
 
         # Run menu
         run_menu = menu_bar.addMenu("Run")
@@ -467,10 +457,6 @@ class MainWindow(QMainWindow):
         # Add debug tab
         self.debug_widget = DebugWidget(self, self.settings_manager)
         self.tab_widget.addTab(self.debug_widget, "Debug")
-
-        # Add SCAT analysis tab
-        self.scat_widget = SCATAnalysisWidget(self)
-        self.tab_widget.addTab(self.scat_widget, "Analysis")
 
         # Initialize debug integration
         self.debug_integration = DebugIntegration(self.debug_widget, self)
@@ -2235,14 +2221,6 @@ class MainWindow(QMainWindow):
 
         # Apply settings to refresh editor colors
         self.apply_settings()
-
-    def show_analysis_tab(self):
-        """Show the SCAT Analysis tab."""
-        # Find the Analysis tab index
-        for i in range(self.tab_widget.count()):
-            if self.tab_widget.tabText(i) == "Analysis":
-                self.tab_widget.setCurrentIndex(i)
-                break
 
     def _center_window(self):
         """Center the window on the screen"""

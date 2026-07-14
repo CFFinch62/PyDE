@@ -1,0 +1,5 @@
+# Dependencies for dev tooling. Not needed to run or build PyDE - see
+# requirements.txt for that.
+pytest>=7.0.0  # For testing
+black>=22.0.0  # For code formatting
+pylint>=2.0.0  # For code linting
