@@ -3,12 +3,13 @@ from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QTextEdit,
                             QCheckBox, QLineEdit, QToolBar, QStatusBar,
                             QMessageBox, QPlainTextEdit, QTreeWidget, QTreeWidgetItem,
                             QTableWidget, QTableWidgetItem, QHeaderView)
-from PyQt6.QtCore import Qt, QRegularExpression, QSize
-from PyQt6.QtGui import QTextCharFormat, QColor, QTextCursor, QSyntaxHighlighter, QPainter, QTextFormat, QFont
+from PyQt6.QtCore import Qt, QSize
+from PyQt6.QtGui import QTextCharFormat, QColor, QSyntaxHighlighter, QPainter, QFont
 from .data_files_manager import DataFilesManager
 from .data_files_templates import DataFilesTemplates
 import os
 import xml.etree.ElementTree as ET
+from xml.sax import saxutils
 import json
 import csv
 
@@ -679,9 +680,10 @@ class DataFilesDialog(QWidget):
                 else:
                     xml_str.append(f"{indent}<{tag}>")
                 
-                # Add content if present
+                # Add content if present (escaped so literal &, <, > don't
+                # corrupt the regenerated XML)
                 if content:
-                    xml_str.append(f"{indent}    {content}")
+                    xml_str.append(f"{indent}    {saxutils.escape(content)}")
                 
                 # Add child elements
                 for i in range(item.childCount()):
@@ -757,13 +759,7 @@ class DataFilesDialog(QWidget):
             
             # Convert to JSON with proper formatting
             json_text = json.dumps(data, indent=4)
-            
-            # Validate the JSON structure
-            try:
-                json.loads(json_text)
-            except json.JSONDecodeError as e:
-                raise
-            
+
             return json_text
             
         except Exception as e:

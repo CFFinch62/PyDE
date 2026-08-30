@@ -131,7 +131,6 @@ class TerminalWidget(QWidget):
     
     def eventFilter(self, obj, event):
         """Event filter to handle keyboard events in terminal input."""
-        from PyQt6.QtWidgets import QApplication
         
         if obj == self.input and event.type() == event.Type.KeyPress:
             # Handle up/down keys for history
@@ -159,9 +158,6 @@ class TerminalWidget(QWidget):
     
     def start(self, working_directory=None):
         """Start the terminal with the selected shell."""
-        from PyQt6.QtWidgets import QApplication
-        import shlex
-        
         self.shell = self.shell_selector.currentText()
         
         # Use provided working directory or current one
@@ -271,10 +267,17 @@ class TerminalWidget(QWidget):
         """Restart the terminal."""
         if self.process.state() != QProcess.ProcessState.NotRunning:
             self.process.kill()
-            # Wait a moment for process to terminate
-            QTimer.singleShot(100, self.start)
-        else:
-            self.start()
+            # Block briefly until the old process actually exits, so we
+            # don't start a new one on the same QProcess while it's still
+            # shutting down.
+            self.process.waitForFinished(2000)
+        self.start()
+
+    def terminate_process(self):
+        """Terminate the running shell process, if any, so it isn't left orphaned."""
+        if self.process.state() != QProcess.ProcessState.NotRunning:
+            self.process.kill()
+            self.process.waitForFinished(1000)
     
     def read_output(self):
         """Read and display standard output from the terminal process."""
@@ -297,7 +300,6 @@ class TerminalWidget(QWidget):
     
     def read_error(self):
         """Read and display standard error from the terminal process."""
-        from PyQt6.QtWidgets import QApplication
         
         data = self.process.readAllStandardError()
         text = bytes(data).decode('utf-8', errors='replace')
@@ -355,7 +357,6 @@ class TerminalWidget(QWidget):
     
     def send_command(self):
         """Send the command from the input line to the terminal process."""
-        from PyQt6.QtWidgets import QApplication
         
         if self.process.state() == QProcess.ProcessState.Running:
             command = self.input.text()
@@ -450,7 +451,6 @@ class TerminalWidget(QWidget):
     
     def run_command(self, command):
         """Run a specific command in the terminal."""
-        from PyQt6.QtWidgets import QApplication
         
         # Make sure terminal is running
         if self.process.state() != QProcess.ProcessState.Running:
@@ -496,10 +496,13 @@ class TerminalWidget(QWidget):
                         if 'projects' in file_parts:
                             projects_index = file_parts.index('projects')
                             if len(file_parts) >= projects_index + 3:
-                                # We're trying to run a file with a path that includes projects/Project
-                                # But we're already in that directory, so just use the filename
-                                filename = file_parts[-1]
-                                command = f"python \"{filename}\""
+                                # We're trying to run a file with a path that includes
+                                # projects/Project/... but the terminal's cwd is already
+                                # that project directory, so use the path relative to
+                                # the project root (preserving any subdirectories).
+                                relative_parts = file_parts[projects_index + 2:]
+                                relative_path = separator.join(relative_parts)
+                                command = f"python \"{relative_path}\""
         
         # Get appropriate prompt
         prompt = self.get_prompt_text()
@@ -534,7 +537,7 @@ class TerminalWidget(QWidget):
     
     def show_context_menu(self, pos):
         """Show context menu for the terminal output."""
-        from PyQt6.QtWidgets import QMenu, QApplication
+        from PyQt6.QtWidgets import QMenu
         from PyQt6.QtGui import QAction
         
         menu = QMenu()
@@ -559,7 +562,6 @@ class TerminalWidget(QWidget):
     
     def clear_terminal(self):
         """Clear the terminal output."""
-        from PyQt6.QtWidgets import QApplication
         
         # Clear the output
         self.output.clear()
@@ -605,7 +607,6 @@ class TerminalWidget(QWidget):
     
     def paste_clipboard(self):
         """Paste clipboard content to input line."""
-        from PyQt6.QtWidgets import QApplication
         
         # Get clipboard content
         clipboard = QApplication.clipboard()

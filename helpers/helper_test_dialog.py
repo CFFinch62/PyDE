@@ -1,7 +1,6 @@
-from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, 
+from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                             QLineEdit, QPushButton, QTextEdit, QMessageBox,
                             QComboBox, QWidget, QScrollArea)
-from PyQt6.QtCore import Qt
 
 class HelperTestDialog(QDialog):
     """Dialog for testing helper functions."""
@@ -119,9 +118,8 @@ class HelperTestDialog(QDialog):
                 # Add label for keyword arguments section
                 label = QLabel("Keyword Arguments:")
                 self.kwargs_layout.addWidget(label)
-                
+
                 # Create input for each keyword argument
-                self.kwargs_inputs = {}
                 for name, info in sig_info['optional'].items():
                     input_layout = QHBoxLayout()
                     
@@ -144,6 +142,10 @@ class HelperTestDialog(QDialog):
             
     def clear_kwargs_inputs(self):
         """Clear all keyword argument inputs."""
+        # Reset the widget-reference dict so stale (deleteLater'd) widgets
+        # from a previous function selection are never touched again.
+        self.kwargs_inputs = {}
+
         # Remove all widgets from the layout
         while self.kwargs_layout.count():
             item = self.kwargs_layout.takeAt(0)

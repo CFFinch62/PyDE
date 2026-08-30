@@ -1,7 +1,6 @@
 from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton,
-                            QLabel, QTextEdit, QMessageBox, QProgressBar)
-from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QColor
+                            QLabel, QMessageBox, QProgressBar)
+from PyQt6.QtCore import QTimer
 
 class TutorialDialog(QDialog):
     def __init__(self, parent=None):
@@ -45,9 +44,7 @@ class TutorialDialog(QDialog):
         # Initialize tutorial state
         self.current_tutorial = None
         self.current_step = 0
-        self.highlight_timer = QTimer()
-        self.highlight_timer.timeout.connect(self.update_highlight)
-        
+
         # Load tutorials
         self.load_tutorials()
 
@@ -183,11 +180,6 @@ class TutorialDialog(QDialog):
             self.update_display()
         else:
             self.close()
-
-    def update_highlight(self):
-        """Update the highlight animation."""
-        # Implementation would depend on your interface structure
-        pass
 
     def set_code(self, code):
         """Set code in the editor."""

@@ -3,7 +3,6 @@ import json
 import csv
 import xml.etree.ElementTree as ET
 from datetime import datetime
-from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtCore import QObject, pyqtSignal
 
 class DataFilesManager(QObject):
@@ -120,14 +119,15 @@ class DataFilesManager(QObject):
             
     def _validate_csv(self, content):
         """Validate CSV content with detailed checks."""
+        # Debug information (initialized before any check that could raise,
+        # since the except handler below references it)
+        debug_info = []
         try:
             # Split content into lines and filter out empty lines
             lines = [line for line in content.splitlines() if line.strip()]
             if not lines:
                 raise ValueError("CSV file is empty")
-                
-            # Debug information
-            debug_info = []
+
             debug_info.append("=== CSV Debug Information ===")
             debug_info.append(f"Total lines in file: {len(content.splitlines())}")
             
@@ -172,9 +172,10 @@ class DataFilesManager(QObject):
         try:
             # Try to parse JSON
             data = json.loads(content)
-            
-            # Check for empty JSON
-            if not data:
+
+            # Check for empty JSON (only an empty object/array counts as
+            # "empty" - legitimate falsy values like 0, false, "" are valid JSON)
+            if isinstance(data, (dict, list)) and not data:
                 raise ValueError("JSON is empty")
                 
             # Check for common JSON issues
@@ -289,7 +290,9 @@ class DataFilesManager(QObject):
                 'root_tag': root.tag,
                 'element_count': len(root),
                 'attributes': list(root.attrib.keys()),
-                'namespaces': list(root.nsmap.values()) if hasattr(root, 'nsmap') else []
+                # Namespace introspection isn't available with the stdlib
+                # ElementTree parser (that's an lxml-only feature).
+                'namespaces': []
             }
         except Exception:
             return {'root_tag': '', 'element_count': 0, 'attributes': [], 'namespaces': []}
@@ -384,7 +387,7 @@ class DataFilesManager(QObject):
                     'max_line_length': max_line_length
                 }
             }
-        except Exception as e:
+        except Exception:
             return {
                 'encoding': 'unknown',
                 'line_endings': 'unknown',

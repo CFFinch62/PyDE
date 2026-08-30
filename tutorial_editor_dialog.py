@@ -1,6 +1,5 @@
 from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton,
-                            QLabel, QLineEdit, QTextEdit, QListWidget, QMessageBox)
-from PyQt6.QtCore import Qt
+                            QLabel, QLineEdit, QTextEdit, QListWidget, QListWidgetItem, QMessageBox)
 import json
 import os
 
@@ -254,12 +253,15 @@ class TutorialEditorDialog(QDialog):
             
             # Set the title
             self.title_input.setText(tutorial_data.get("title", ""))
-            
-            # Clear and populate the steps list
+
+            # Clear and populate the steps list, storing each step's full
+            # data on its item so it survives switching between steps
             self.steps_list.clear()
             for step in tutorial_data.get("steps", []):
-                self.steps_list.addItem(step.get("title", "Untitled Step"))
-                
+                item = QListWidgetItem(step.get("title", "Untitled Step"))
+                item.step_data = step
+                self.steps_list.addItem(item)
+
             # Select the first step if available
             if self.steps_list.count() > 0:
                 self.steps_list.setCurrentRow(0)
@@ -269,12 +271,11 @@ class TutorialEditorDialog(QDialog):
 
     def add_step(self):
         """Add a new step to the tutorial."""
-        self.steps_list.addItem("New Step")
+        new_step = {"title": "New Step", "content": "", "action": "none", "params": {}}
+        item = QListWidgetItem(new_step["title"])
+        item.step_data = new_step
+        self.steps_list.addItem(item)
         self.steps_list.setCurrentRow(self.steps_list.count() - 1)
-        self.step_title_input.clear()
-        self.step_content_input.clear()
-        self.step_action_input.clear()
-        self.step_params_input.clear()
 
     def delete_step(self):
         """Delete the selected step."""
@@ -286,51 +287,43 @@ class TutorialEditorDialog(QDialog):
         """Load the selected step for editing."""
         if current is None:
             return
-            
-        try:
-            # Load the tutorial file
-            tutorial_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tutorials", f"{self.tutorial_name}.json")
-            if not os.path.exists(tutorial_path):
-                return
-                
-            with open(tutorial_path, 'r') as f:
-                tutorial_data = json.load(f)
-            
-            # Get the step index
-            step_index = self.steps_list.row(current)
-            if step_index < len(tutorial_data.get("steps", [])):
-                step = tutorial_data["steps"][step_index]
-                self.step_title_input.setText(step.get("title", ""))
-                self.step_content_input.setPlainText(step.get("content", ""))
-                self.step_action_input.setText(step.get("action", "none"))
-                self.step_params_input.setText(json.dumps(step.get("params", {})))
-                
-        except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to load step: {str(e)}")
+
+        step = getattr(current, 'step_data', None) or {}
+        self.step_title_input.setText(step.get("title", ""))
+        self.step_content_input.setPlainText(step.get("content", ""))
+        self.step_action_input.setText(step.get("action", "none"))
+        self.step_params_input.setText(json.dumps(step.get("params", {})))
 
     def save_step(self):
         """Save the current step."""
         current_row = self.steps_list.currentRow()
         if current_row < 0:
             return
-            
+
         # Get step data
         title = self.step_title_input.text().strip()
         content = self.step_content_input.toPlainText().strip()
-        action = self.step_action_input.text().strip()
-        
+        action = self.step_action_input.text().strip() or "none"
+
         # Parse params if provided
         params = {}
         params_text = self.step_params_input.text().strip()
         if params_text:
             try:
                 params = json.loads(params_text)
-            except:
+            except json.JSONDecodeError:
                 QMessageBox.warning(self, "Warning", "Invalid params format. Use JSON format.")
                 return
-        
-        # Update the step in the list
-        self.steps_list.item(current_row).setText(title)
+
+        # Update the step in the list, including its stored data
+        item = self.steps_list.item(current_row)
+        item.setText(title)
+        item.step_data = {
+            "title": title,
+            "content": content,
+            "action": action,
+            "params": params
+        }
 
     def save_tutorial(self):
         """Save the tutorial and close the dialog."""
@@ -372,15 +365,7 @@ class TutorialEditorDialog(QDialog):
         # Add a description and difficulty level
         description = "A tutorial for PyDE"  # Default description
         difficulty = "Beginner"  # Default difficulty
-        
-        # Create tutorial data
-        tutorial_data = {
-            "title": title,
-            "description": description,
-            "difficulty": difficulty,
-            "steps": steps
-        }
-        
+
         # Save tutorial to individual file using TutorialManager
         from tutorial_manager import TutorialManager
         try:
